@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-2a6aac29175e37a014c92a1c1eca84adc69aeaf1",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.22.0"
+  },
+  "userSourceNameMap": {
+    "contracts/TipJar.sol": "project/contracts/TipJar.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/TipJar.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\n/// @title TipJar - creators register a name, fans tip them in ETH, creators withdraw their tips.\ncontract TipJar {\n    struct Creator {\n        string name;\n        uint256 balance;\n        bool registered;\n    }\n\n    uint256 public constant MAX_NAME_LENGTH = 32;\n    uint256 public constant MAX_MESSAGE_LENGTH = 140;\n\n    mapping(address => Creator) public creators;\n\n    event CreatorRegistered(address indexed creator, string name);\n    event CreatorRenamed(address indexed creator, string name);\n    event Tipped(address indexed creator, address indexed fan, uint256 amount, string message);\n    event Withdrawn(address indexed creator, uint256 amount);\n\n    error AlreadyRegistered();\n    error NotRegistered();\n    error InvalidName();\n    error MessageTooLong();\n    error ZeroTip();\n    error CannotTipYourself();\n    error NothingToWithdraw();\n    error TransferFailed();\n\n    modifier onlyCreator() {\n        if (!creators[msg.sender].registered) revert NotRegistered();\n        _;\n    }\n\n    /// Anyone can register once as a creator.\n    function register(string calldata name) external {\n        if (creators[msg.sender].registered) revert AlreadyRegistered();\n        _checkName(name);\n        creators[msg.sender] = Creator(name, 0, true);\n        emit CreatorRegistered(msg.sender, name);\n    }\n\n    /// A registered creator can change their display name.\n    function rename(string calldata name) external onlyCreator {\n        _checkName(name);\n        creators[msg.sender].name = name;\n        emit CreatorRenamed(msg.sender, name);\n    }\n\n    /// Anyone can tip a registered creator (not themselves) with a short message.\n    function tip(address creator, string calldata message) external payable {\n        if (!creators[creator].registered) revert NotRegistered();\n        if (creator == msg.sender) revert CannotTipYourself();\n        if (msg.value == 0) revert ZeroTip();\n        if (bytes(message).length > MAX_MESSAGE_LENGTH) revert MessageTooLong();\n        creators[creator].balance += msg.value;\n        emit Tipped(creator, msg.sender, msg.value, message);\n    }\n\n    /// A creator withdraws their whole balance. Checks -> Effects -> Interactions.\n    function withdraw() external onlyCreator {\n        uint256 amount = creators[msg.sender].balance;\n        if (amount == 0) revert NothingToWithdraw();\n        creators[msg.sender].balance = 0; // effect BEFORE the interaction (re-entrancy safe)\n        emit Withdrawn(msg.sender, amount);\n        (bool ok, ) = msg.sender.call{value: amount}(\"\");\n        if (!ok) revert TransferFailed();\n    }\n\n    function _checkName(string calldata name) private pure {\n        uint256 len = bytes(name).length;\n        if (len == 0 || len > MAX_NAME_LENGTH) revert InvalidName();\n    }\n}\n"
+      }
+    }
+  }
+}
