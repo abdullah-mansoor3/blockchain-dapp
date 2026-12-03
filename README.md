@@ -11,8 +11,8 @@ Started from the course starter [TahaNaqv/blockchain-dapp-lab](https://github.co
 ## Team
 | Name | Roll no | Main part (contract / backend / frontend) |
 |---|---|---|
-| Abdullah bin Mansoor | 23I-0131 | Contract + backend |
-| Abuzar Mehdi | 23I-0125 | Frontend + testing |
+| Abdullah bin Mansoor | 23I-0131 | Contract, backend, frontend (shared) |
+| Abuzar Mehdi | 23I-0125 | Contract, backend, frontend (shared) |
 
 ## Architecture
 Contract → events → backend (Express + PostgreSQL) → API → React.
