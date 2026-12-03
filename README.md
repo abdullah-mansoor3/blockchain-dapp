@@ -11,7 +11,8 @@ Started from the course starter [TahaNaqv/blockchain-dapp-lab](https://github.co
 ## Team
 | Name | Roll no | Main part (contract / backend / frontend) |
 |---|---|---|
-| Abdullah bin Mansoor | 23I-0131 | All (solo) |
+| Abdullah bin Mansoor | 23I-0131 | Contract + backend |
+| Abuzar Mehdi | 23I-0125 | Frontend + testing |
 
 ## Architecture
 Contract → events → backend (Express + PostgreSQL) → API → React.
@@ -97,13 +98,13 @@ then `npm run deploy:sepolia && npm run export`.
 ## Screenshots
 | | |
 |---|---|
-| Creators list | ![Creators](docs/screenshots/creators.png) |
-| Creator page: sending a tip (pending → confirmed) | ![Tip](docs/screenshots/tip.png) |
-| My dashboard: balance and withdraw | ![Dashboard](docs/screenshots/dashboard.png) |
-| Leaderboard | ![Leaderboard](docs/screenshots/leaderboard.png) |
+| Tests passing (12 contract + 12 backend) | ![Tests](docs/screenshots/tests.png) |
+| Creator dashboard: balance, withdraw (readable error), rename | ![Dashboard](docs/screenshots/dashboard.png) |
+| Creator page: sending a tip | ![Tip](docs/screenshots/tip.png) |
+| Fan view: sent tips, pending → final | ![Fan](docs/screenshots/fan.png) |
 
 ## Demo video
-DEMO_VIDEO_LINK
+[docs/demo.mp4](docs/demo.mp4) (4:42): tests → app on Sepolia (rename, tip, withdraw, errors, leaderboard, API) → contract on Etherscan.
 
 ## What I learned / what was hard
 - **The backend only knows what events tell it.** The dashboard needs a creator's balance, so the backend has to see both `Tipped` *and*
